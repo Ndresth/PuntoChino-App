@@ -355,12 +355,19 @@ router.patch('/:id/estado', requireAuth(...STAFF), validar(esquemas.estado), asy
     const cambios = estado === 'Cancelado'
         ? { estado, anuladoPor: req.user.nombre || req.user.role, anuladoEn: new Date() }
         : { estado, anuladoPor: null, anuladoEn: null };
+    // Una orden anulada solo la puede tocar caja: cocina o mesera no pueden revivirla (volvería a sumar en ventas)
+    const esCaja = CAJA.includes(req.user.role);
     const orden = await Order.findOneAndUpdate(
-        { _id: req.params.id, cierre_id: null },
+        { _id: req.params.id, cierre_id: null, ...(esCaja ? {} : { estado: { $ne: 'Cancelado' } }) },
         cambios,
         { returnDocument: 'after' }
     );
-    if (!orden) throw new HttpError(404, 'Orden no encontrada o ya cerrada en caja');
+    if (!orden) {
+        if (!esCaja && await Order.exists({ _id: req.params.id, cierre_id: null, estado: 'Cancelado' })) {
+            throw new HttpError(403, 'La orden está anulada. Sólo caja puede reactivarla.');
+        }
+        throw new HttpError(404, 'Orden no encontrada o ya cerrada en caja');
+    }
 
     events.publish('orden:actualizada', orden);
     res.json(orden);

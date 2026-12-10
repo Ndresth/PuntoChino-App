@@ -32,7 +32,7 @@ Sistema para restaurantes: menú público con pedidos por WhatsApp, POS para mes
 | Parte | Tecnología |
 |---|---|
 | Interfaz | React 19 + Vite, **Bootstrap 5.3** + Bootstrap Icons, fuente Poppins servida por la app (`@fontsource`) |
-| Modo claro/oscuro | Sistema de color de Bootstrap 5.3 (`data-bs-theme`). Botón sol/luna en la barra del personal y junto al buscador del menú; se recuerda en cada equipo (`public/tema.js` lo aplica antes de pintar) |
+| Modo claro/oscuro | Sistema de color de Bootstrap 5.3 (`data-bs-theme`). Botón sol/luna en la barra del personal y junto al buscador del menú; se recuerda en cada equipo (`public/tema.js` lo aplica antes de pintar). Si el cliente no ha elegido, el menú web sigue el modo del teléfono |
 | Datos en el navegador | **TanStack Query** (`client/src/utils/queryClient.js`): caché compartida, reintentos si falla la red o el servidor, recarga al volver a la pestaña o al recuperar internet |
 | CSS liviano | **PurgeCSS** en el build (`client/vite.config.js`): quita del CSS las clases que no se usan (~330 KB → ~78 KB). Las clases deben escribirse completas en el código (`'btn-success'`, nunca `'btn-' + color`) |
 | Servidor | Express 5 + Mongoose 9, JWT, eventos en vivo (SSE), Helmet |
@@ -167,6 +167,9 @@ El plan gratuito de Atlas **no hace copias de seguridad**.
 - Todo lo que se imprime se escapa (evita inyectar HTML o scripts desde un pedido web).
 - Toda entrada pasa por un esquema **Zod**: un objeto con operadores de Mongo (`{"$ne": null}`) donde va texto o número se rechaza antes de llegar a la BD.
 - Sin recursos de terceros para mostrar la página (fuentes locales); la CSP solo permite el propio dominio.
+- La pasarela añade HSTS, `nosniff`, `Referrer-Policy` y `Permissions-Policy` (sin cámara, micrófono, ubicación ni pagos) a todo lo que responde ella misma; cada restaurante envía las suyas (Helmet + `Permissions-Policy`).
+- Una orden **anulada** solo la puede modificar caja o admin: cocina y mesera no pueden reactivarla (volvería a sumar en ventas).
+- Dependencias revisadas con `npm audit` (dic-2026). Queda la cadena de `exceljs` (unzipper/archiver) sin versión corregida; solo afecta al **leer** archivos Excel y la app únicamente los genera.
 
 ## Pruebas y CI
 

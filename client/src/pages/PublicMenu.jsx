@@ -51,7 +51,7 @@ export default function PublicMenu() {
                 <span className="d-none d-md-inline fw-normal">{horario.texto.replace(/^(Abierto|Cerrado) · /, ' · ')}</span>
               </span>
             )}
-            <button onClick={() => setIsCartOpen(true)} className={`btn ${RESTAURANTE.marca.botonCarrito} rounded-pill fw-bold d-flex align-items-center gap-2 px-3 border-0`}>
+            <button onClick={() => setIsCartOpen(true)} aria-label={`Ver pedido${totalItems ? ` (${totalItems})` : ''}`} className={`btn ${RESTAURANTE.marca.botonCarrito} rounded-pill fw-bold d-flex align-items-center gap-2 px-3 border-0`}>
               <i className="bi bi-bag-check-fill"></i>
               <span className="d-none d-sm-inline">Ver pedido</span>
               {totalItems > 0 && <span className={`badge ${RESTAURANTE.marca.badgeCarrito} rounded-pill`}>{totalItems}</span>}

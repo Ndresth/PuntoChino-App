@@ -26,7 +26,7 @@ export function useHorario() {
     queryKey: CLAVES.horario,
     queryFn: async () => {
       const d = await api('/api/horario');
-      return { offset: new Date(d.ahora).getTime() - Date.now(), franjas: [franja(d.hoy), franja(d.proxima)] };
+      return { offset: new Date(d.ahora).getTime() - Date.now(), franjas: [franja(d.hoy), franja(d.proxima)].filter(Boolean) };
     },
     staleTime: 60000,
     refetchInterval: 15 * 60000

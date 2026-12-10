@@ -65,6 +65,11 @@ app.use(helmet({
     },
     crossOriginEmbedderPolicy: false
 }));
+// Helmet no la envía: la app no usa cámara, micrófono, ubicación ni pagos del navegador
+app.use((req, res, next) => {
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    next();
+});
 
 // La compresión no debe tocar el stream SSE (lo bufferizaría)
 app.use(compression({
