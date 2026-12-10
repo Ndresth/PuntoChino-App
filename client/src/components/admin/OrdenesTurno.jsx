@@ -128,7 +128,7 @@ export default function OrdenesTurno({ ordenes, onChange }) {
         })}
       </div>
       <div className="table-responsive">
-        <table className="table table-hover align-middle mb-0 small table-sm-touch">
+        <table className="table table-hover align-middle mb-0 small table-sm-touch tabla-ordenes">
           <thead className="table-light">
             <tr><th className="ps-3">{soloDomicilios ? 'Dom.' : '#'}</th><th>Hora</th><th>Tipo</th><th>Cliente</th><th>Estado</th><th>Pago</th><th className="text-end">Total</th><th className="text-end pe-3">Acciones</th></tr>
           </thead>
@@ -137,26 +137,26 @@ export default function OrdenesTurno({ ordenes, onChange }) {
               const cancelada = o.estado === 'Cancelado';
               return (
                 <Fragment key={o._id}>
-                  <tr className={cancelada ? 'text-decoration-line-through text-muted' : ''}>
-                    <td className="ps-3 fw-bold">
+                  <tr className={`fila-orden ${cancelada ? 'text-decoration-line-through text-muted' : ''}`}>
+                    <td className="ps-3 fw-bold c-num">
                       {soloDomicilios
                         ? <><span className="fs-6">{o.numeroDomicilio ?? '—'}</span><div className="small text-muted fw-normal">#{o.numero}</div></>
                         : (o.numero ?? '—')}
                     </td>
-                    <td>{hora(o.fecha)}</td>
-                    <td>
+                    <td className="c-hora">{hora(o.fecha)}</td>
+                    <td className="c-tipo">
                       {o.tipo === 'Mesa' ? `Mesa ${o.numeroMesa}` : o.tipo === 'Llevar' && o.origen === 'Web' ? 'Recoger' : o.tipo}
                       {o.numeroDomicilio && !soloDomicilios && <span className="badge bg-danger-subtle text-danger-emphasis ms-1" title="Consecutivo de domicilios del día">Dom. {o.numeroDomicilio}</span>}
                       {o.origen === 'Web' && <span className="badge bg-info-subtle text-info-emphasis ms-1">Web</span>}
                       {o.horaProgramada && <div className="small text-primary fw-semibold"><i className="bi bi-alarm me-1"></i>{hora(o.horaProgramada)}</div>}
                     </td>
-                    <td className="text-truncate" style={{ maxWidth: 200 }}>
+                    <td className="text-truncate c-cliente" style={{ maxWidth: 200 }}>
                       {o.cliente?.nombre}
                       {o.tipo === 'Domicilio' && o.cliente?.direccion && <div className="small text-muted text-truncate" title={o.cliente.direccion}><i className="bi bi-geo-alt me-1"></i>{o.cliente.direccion}</div>}
                     </td>
-                    <td><span className={`badge ${ESTADO_BADGE[o.estado] || 'bg-secondary'}`}>{o.estado}</span></td>
-                    <td>
-                      <select className="form-select form-select-sm" style={{ minWidth: 120 }} disabled={cancelada}
+                    <td className="c-estado"><span className={`badge ${ESTADO_BADGE[o.estado] || 'bg-secondary'}`}>{o.estado}</span></td>
+                    <td className="c-pago">
+                      <select className="form-select form-select-sm" style={{ minWidth: 120 }} disabled={cancelada} aria-label={`Método de pago de la orden #${o.numero}`}
                         value={o.pagos?.length ? DIVIDIR : METODOS_PAGO.some(m => m.id === o.cliente?.metodoPago) ? o.cliente.metodoPago : 'Efectivo'}
                         onChange={e => (e.target.value === DIVIDIR ? abrirDivision(o) : cambiarPago(o, e.target.value))}>
                         {METODOS_PAGO.map(m => <option key={m.id} value={m.id}>{m.id}</option>)}
@@ -168,7 +168,7 @@ export default function OrdenesTurno({ ordenes, onChange }) {
                         </button>
                       )}
                     </td>
-                    <td className="text-end fw-bold">
+                    <td className="text-end fw-bold c-total">
                       {money(o.total)}
                       {o.tipo === 'Domicilio' && !cancelada && (o.valorDomicilio
                         ? <button className="btn btn-link btn-sm p-0 d-block ms-auto small fw-normal text-muted text-decoration-none" title="Corregir valor del domicilio"
@@ -176,7 +176,7 @@ export default function OrdenesTurno({ ordenes, onChange }) {
                         : <button className="btn btn-warning btn-sm py-0 px-2 d-block ms-auto mt-1 fw-semibold text-nowrap"
                             onClick={() => setDomicilio({ id: o._id, valor: '' })}><i className="bi bi-bicycle me-1"></i>Poner domicilio</button>)}
                     </td>
-                    <td className="text-end pe-3 text-nowrap">
+                    <td className="text-end pe-3 text-nowrap c-acc">
                       {o.estado === 'Listo' && (
                         <button className="btn btn-sm btn-success me-1 fw-semibold" onClick={() => entregar(o)} title="Marcar como entregada"><i className="bi bi-box-arrow-right me-1"></i>Entregar</button>
                       )}

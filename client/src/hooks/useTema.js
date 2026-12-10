@@ -17,6 +17,15 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => { if (e.key === almacen.clave('tema')) aplicar(e.newValue === 'oscuro' ? 'oscuro' : 'claro'); });
 }
 
+// Sin elección guardada, el menú de clientes cambia junto con el modo del teléfono (igual que public/tema.js)
+if (typeof window !== 'undefined' && window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => {
+    let guardado = null;
+    try { guardado = almacen.getItem('tema'); } catch { /* sin almacenamiento */ }
+    if (!guardado && !location.pathname.split('/')[2]) aplicar(e.matches ? 'oscuro' : 'claro');
+  });
+}
+
 const suscribir = (f) => { suscriptores.add(f); return () => suscriptores.delete(f); };
 
 export function useTema() {

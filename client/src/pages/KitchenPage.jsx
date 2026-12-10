@@ -220,7 +220,7 @@ export default function KitchenPage() {
                       {o.tipo === 'Mesa' ? `MESA ${o.numeroMesa}` : o.tipo === 'Llevar' ? (o.origen === 'Web' ? 'RECOGER' : 'PARA LLEVAR') : `DOMICILIO${o.numeroDomicilio ? ` ${o.numeroDomicilio}` : ''}`}
                     </span>
                     <span className="d-flex align-items-center gap-2">
-                      <span className="opacity-75">#{o.numero}</span>
+                      <span>#{o.numero}</span>
                       <span className="kds-timer" title={`Entró a las ${hora(o.fecha)}${o.horaProgramada ? ` · programado para las ${hora(o.horaProgramada)}` : ''}`}><i className="bi bi-stopwatch me-1"></i>{min}′</span>
                     </span>
                   </header>

@@ -81,10 +81,17 @@ function decidir(pathname, ids, principal) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const CABECERAS_PROPIAS = {
-    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+// Cabeceras de seguridad de todo lo que responde la pasarela (portada, salud, íconos, redirecciones).
+// Lo de cada restaurante lo pone su servidor (helmet).
+const SEGURIDAD = {
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+};
+const CABECERAS_PROPIAS = {
+    ...SEGURIDAD,
+    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
     'X-Frame-Options': 'DENY'
 };
 
@@ -328,7 +335,7 @@ function crearPasarela({ restaurantes, principal, puertoDe, estadoDe }) {
         if (d.tipo === 'icono') {
             return fs.readFile(path.join(__dirname, 'publico', d.archivo), (err, datos) => {
                 if (err) { res.writeHead(404); return res.end(); }
-                res.writeHead(200, { 'Content-Type': d.archivo.endsWith('.svg') ? 'image/svg+xml' : 'image/png', 'Cache-Control': 'public, max-age=604800' });
+                res.writeHead(200, { ...SEGURIDAD, 'Content-Type': d.archivo.endsWith('.svg') ? 'image/svg+xml' : 'image/png', 'Cache-Control': 'public, max-age=604800' });
                 res.end(datos);
             });
         }
@@ -336,7 +343,7 @@ function crearPasarela({ restaurantes, principal, puertoDe, estadoDe }) {
             const archivo = path.join(RAIZ, 'client/node_modules/@fontsource/poppins/files', `poppins-latin-${d.peso}-normal.woff2`);
             return fs.readFile(archivo, (err, datos) => {
                 if (err) { res.writeHead(404); return res.end(); }
-                res.writeHead(200, { 'Content-Type': 'font/woff2', 'Cache-Control': 'public, max-age=31536000, immutable' });
+                res.writeHead(200, { ...SEGURIDAD, 'Content-Type': 'font/woff2', 'Cache-Control': 'public, max-age=31536000, immutable' });
                 res.end(datos);
             });
         }
@@ -347,11 +354,11 @@ function crearPasarela({ restaurantes, principal, puertoDe, estadoDe }) {
                 detalle[r.id] = estado === 'sin configurar' ? estado : await saludDe(puertoDe(r.id));
             }));
             const ok = Object.values(detalle).every(v => v === 'ok' || v === 'sin configurar');
-            res.writeHead(ok ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+            res.writeHead(ok ? 200 : 503, { ...SEGURIDAD, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
             return res.end(JSON.stringify({ ok, restaurantes: detalle }));
         }
         if (d.tipo === 'redirigir') {
-            res.writeHead(d.codigo, { Location: d.a + url.search, 'Cache-Control': 'no-cache' });
+            res.writeHead(d.codigo, { ...SEGURIDAD, Location: d.a + url.search, 'Cache-Control': 'no-cache' });
             return res.end();
         }
         const r = porId.get(d.id);

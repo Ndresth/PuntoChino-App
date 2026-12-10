@@ -112,9 +112,17 @@ test('pasarela: reparte por ruta a la copia de cada restaurante', async (t) => {
     assert.equal((await pedir('/icono.svg')).headers.get('content-type'), 'image/svg+xml');
     assert.doesNotMatch(html, /login/); // el personal entra por /<id>/login, sin enlace visible para clientes
 
+    // Cabeceras de seguridad propias de la pasarela
+    const portada = await pedir('/');
+    assert.match(portada.headers.get('strict-transport-security'), /max-age=31536000/);
+    assert.match(portada.headers.get('permissions-policy'), /camera=\(\)/);
+    assert.equal(portada.headers.get('x-frame-options'), 'DENY');
+
     // Salud: ok mientras ambos respondan
     let salud = await pedir('/api/health');
     assert.equal(salud.status, 200);
+    assert.equal(salud.headers.get('x-content-type-options'), 'nosniff');
+    assert.match(salud.headers.get('strict-transport-security'), /max-age/);
     assert.deepEqual((await salud.json()).restaurantes, { puntochino: 'ok', yahnhong: 'ok' });
 
     // Si uno se cae: 503 en su ruta (el otro sigue) y la salud lo reporta

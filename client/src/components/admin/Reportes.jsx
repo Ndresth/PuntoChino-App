@@ -193,7 +193,7 @@ function DetalleDia({ dia, onClose }) {
                     </div></div>
                     <div className="col-lg-7"><div className="card-soft h-100">
                       <h6 className="fw-bold p-3 m-0 border-bottom">Órdenes ({det.ordenes.length})</h6>
-                      <div className="table-responsive" style={{ maxHeight: 420 }}>
+                      <div className="table-responsive" style={{ maxHeight: 420 }} tabIndex={0} role="region" aria-label="Órdenes del día">
                         <table className="table table-sm table-hover align-middle small mb-0">
                           <thead className="table-light sticky-top"><tr><th className="ps-3">#</th><th>Hora</th><th>Tipo</th><th>Detalle</th><th className="text-end pe-3">Total</th></tr></thead>
                           <tbody>
@@ -384,7 +384,7 @@ export default function Reportes() {
           <div className="row g-3">
             <div className="col-lg-7"><div className="card-soft h-100">
               <h6 className="fw-bold p-3 m-0 border-bottom"><i className="bi bi-calendar3 me-2"></i>Detalle por día</h6>
-              <div className="table-responsive">
+              <div className="table-responsive" tabIndex={0} role="region" aria-label="Detalle por día">
                 <table className="table table-hover align-middle small mb-0">
                   <thead className="table-light">
                     <tr>
@@ -411,7 +411,7 @@ export default function Reportes() {
                       <tr>
                         <td className="ps-3">Total</td><td className="text-end">{r.pedidos}</td><td className="text-end">{money(r.ventas)}</td>
                         {metodosTabla.map(m => <td key={m} className="text-end d-none d-md-table-cell">{money(r.ventasPorMetodo[m])}</td>)}
-                        <td className="text-end text-danger">-{money(r.gastos)}</td><td className="text-end pe-3">{money(r.neto)}</td>
+                        <td className="text-end text-danger-emphasis">-{money(r.gastos)}</td><td className="text-end pe-3">{money(r.neto)}</td>
                       </tr>
                     </tfoot>
                   )}
